@@ -22,13 +22,14 @@ class MovieModelAdapter extends TypeAdapter<MovieModel> {
       posterPath: fields[2] as String,
       overview: fields[3] as String,
       voteAverage: fields[4] as double,
+      releaseDate: fields[5] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, MovieModel obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -38,7 +39,9 @@ class MovieModelAdapter extends TypeAdapter<MovieModel> {
       ..writeByte(3)
       ..write(obj.overview)
       ..writeByte(4)
-      ..write(obj.voteAverage);
+      ..write(obj.voteAverage)
+      ..writeByte(5)
+      ..write(obj.releaseDate);
   }
 
   @override

@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "290502764704",
+    "project_id": "day1firebase",
+    "storage_bucket": "day1firebase.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:290502764704:android:a1f2eb5611278fb8dec1c5",
+        "android_client_info": {
+          "package_name": "com.example.advanced_todo_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDuuov4yEYi37ib1OHC8ArLemlR9Q6_E_s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:290502764704:android:52b86c8ada5fcacfdec1c5",
+        "android_client_info": {
+          "package_name": "com.example.day5"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDuuov4yEYi37ib1OHC8ArLemlR9Q6_E_s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:290502764704:android:03e86c8bb7ecea59dec1c5",
+        "android_client_info": {
+          "package_name": "com.example.movie_explorer_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDuuov4yEYi37ib1OHC8ArLemlR9Q6_E_s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

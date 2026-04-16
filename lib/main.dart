@@ -1,30 +1,46 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
-
-// Importat el Logic (Cubits)
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:movie_explorer_app/features/auth/logic/auth_cubit.dart';
 import 'package:movie_explorer_app/features/movies/logic/movie_cubit.dart';
 import 'package:movie_explorer_app/features/favorites/logic/favorites_cubit.dart';
+import 'package:movie_explorer_app/features/movies/models/movie_model.dart';
 import 'package:movie_explorer_app/core/theme/theme_cubit.dart';
-
-// Importat el UI (Screens)
 import 'package:movie_explorer_app/features/auth/ui/login_screen.dart';
 import 'package:movie_explorer_app/features/movies/ui/home_screen.dart';
-import 'package:movie_explorer_app/features/movies/models/movie_model.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'firebase_options.dart';
 
 void main() async {
+  // Lazim de tkoun awel 7aga
   WidgetsFlutterBinding.ensureInitialized();
-  await Hive.initFlutter();
-  if (!Hive.isAdapterRegistered(0)) Hive.registerAdapter(MovieModelAdapter());
-  await Hive.openBox<MovieModel>('favorites_box');
 
-  final prefs = await SharedPreferences.getInstance();
-  final String? token = prefs.getString('token');
+  try {
+    // 1. Firebase (El ashar f el black screen law el config mesh mazbouta)
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
 
-  runApp(MovieExplorerApp(startRoute: token != null ? '/home' : '/'));
+    // 2. Hive
+    await Hive.initFlutter();
+    if (!Hive.isAdapterRegistered(0)) {
+      Hive.registerAdapter(MovieModelAdapter());
+    }
+    await Hive.openBox<MovieModel>('favorites_box');
+
+    // 3. SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    final String? token = prefs.getString('token');
+
+    runApp(MovieExplorerApp(startRoute: token != null ? '/home' : '/'));
+  } catch (e) {
+    // Law feh error, hy-etbe3 hna f el Debug Console!
+    debugPrint("❌ FIREBASE/HIVE ERROR: $e");
+    
+    // 7ata law feh error, ha-run el app 3shan el shasha el soda temshy
+    runApp(const MovieExplorerApp(startRoute: '/'));
+  }
 }
 
 class MovieExplorerApp extends StatelessWidget {
@@ -36,20 +52,23 @@ class MovieExplorerApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => AuthCubit()),
-        // Hna bn-call el trending wel popular sawa
         BlocProvider(create: (context) => MovieCubit()..getTrendingMovies()),
         BlocProvider(create: (context) => FavoritesCubit()),
         BlocProvider(create: (context) => ThemeCubit()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
-        builder: (context, currentMode) {
+        builder: (context, mode) {
           return MaterialApp(
-            initialRoute: startRoute, // Use the startRoute here
+            debugShowCheckedModeBanner: false,
+            title: 'Movie Explorer',
+            themeMode: mode,
+            theme: ThemeData(brightness: Brightness.light, useMaterial3: true),
+            darkTheme: ThemeData(brightness: Brightness.dark, useMaterial3: true),
+            initialRoute: startRoute,
             routes: {
-              '/': (context) => LoginScreen(),
+              '/': (context) => const LoginScreen(),
               '/home': (context) => const HomeScreen(),
             },
-            // ... theme settings ...
           );
         },
       ),

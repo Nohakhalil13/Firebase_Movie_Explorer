@@ -1,119 +1,106 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../models/movie_model.dart';
-import '../../../core/api/api_constants.dart';
-import '../../favorites/logic/favorites_cubit.dart'; 
+import 'package:movie_explorer_app/features/movies/models/movie_model.dart';
+import 'package:movie_explorer_app/features/favorites/logic/favorites_cubit.dart';
+import 'package:movie_explorer_app/core/api/api_constants.dart';
 
 class DetailsScreen extends StatelessWidget {
   final MovieModel movie;
-
   const DetailsScreen({super.key, required this.movie});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. Movie Poster with Back Button
-            Stack(
-              children: [
-                Image.network(
-                  "${ApiConstants.imageBaseUrl}${movie.posterPath}",
-                  width: double.infinity,
-                  height: 450,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => 
-                      Container(height: 450, color: Colors.grey, child: Icon(Icons.broken_image, size: 100)),
+      body: CustomScrollView(
+        slivers: [
+          // AppBar with Poster
+          SliverAppBar(
+            expandedHeight: 400,
+            pinned: true,
+            flexibleSpace: FlexibleSpaceBar(
+              background: Image.network(
+                // El logic da bi-check: hwa URL kamel wala TMDB path?
+                movie.posterPath.startsWith('http')
+                    ? movie.posterPath
+                    : "${ApiConstants.imageBaseUrl}${movie.posterPath}",
+
+                fit: BoxFit.cover,
+                width: double.infinity,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  color: Colors.grey,
+                  child: const Icon(Icons.broken_image),
                 ),
-                Positioned(
-                  top: 40,
-                  left: 10,
-                  child: CircleAvatar(
-                    backgroundColor: Colors.black54,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-            
-            Padding(
-              padding: const EdgeInsets.all(16.0),
+            actions: [
+              BlocBuilder<FavoritesCubit, FavoritesState>(
+                builder: (context, state) {
+                  final isFav = context.read<FavoritesCubit>().isFavorite(
+                    movie.id,
+                  );
+                  return IconButton(
+                    icon: Icon(
+                      isFav ? Icons.favorite : Icons.favorite_border,
+                      color: isFav ? Colors.red : Colors.white,
+                    ),
+                    onPressed: () {
+                      context.read<FavoritesCubit>().toggleFavorite(movie);
+                    },
+                  );
+                },
+              ),
+            ],
+          ),
+
+          // Movie Info
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 2. Title & Rating Row
+                  Text(
+                    movie.title,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Text(
-                          movie.title,
-                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                        ),
+                      const Icon(Icons.star, color: Colors.amber, size: 20),
+                      const SizedBox(width: 5),
+                      Text(
+                        "${movie.voteAverage.toStringAsFixed(1)} / 10",
+                        style: const TextStyle(fontSize: 16),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: Colors.amber,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          "⭐ ${movie.voteAverage.toStringAsFixed(1)}",
-                          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
-                        ),
+                      const Spacer(),
+                      Text(
+                        "Release: ${movie.releaseDate}",
+                        style: const TextStyle(color: Colors.grey),
                       ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  
-                  // 3. Overview Header
                   const Text(
-                    "Overview", 
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.redAccent)
+                    "Overview",
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 10),
                   Text(
                     movie.overview,
-                    style: const TextStyle(fontSize: 16, height: 1.5, color: Colors.white70),
-                  ),
-                  
-                  const SizedBox(height: 30),
-                  
-                  // 4. Add to Favorites Logic with Bloc
-                  BlocBuilder<FavoritesCubit, List<MovieModel>>(
-                    builder: (context, favorites) {
-                      final isFav = context.read<FavoritesCubit>().isFavorite(movie.id);
-                      
-                      return SizedBox(
-                        width: double.infinity,
-                        height: 55,
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: isFav ? Colors.grey[800] : Colors.red,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          onPressed: () {
-                            context.read<FavoritesCubit>().toggleFavorite(movie);
-                          },
-                          icon: Icon(isFav ? Icons.favorite : Icons.favorite_border, color: Colors.white),
-                          label: Text(
-                            isFav ? "Remove from Favorites" : "Add to Favorites",
-                            style: const TextStyle(color: Colors.white, fontSize: 16),
-                          ),
-                        ),
-                      );
-                    },
+                    style: const TextStyle(
+                      fontSize: 16,
+                      height: 1.5,
+                      color: Colors.grey,
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
